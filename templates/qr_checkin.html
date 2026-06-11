@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>二维码签到 - 智慧校园考勤系统</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/">智慧校园考勤系统</a>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card shadow text-center">
+                    <div class="card-body py-5">
+                        <h3 class="mb-4">📱 扫码签到</h3>
+                        <p class="text-muted mb-4">请输入学号和密码完成签到</p>
+
+                        <div id="messageArea"></div>
+
+                        <form id="qrForm">
+                            <div class="mb-3">
+                                <input type="text" name="student_id" class="form-control form-control-lg" placeholder="请输入学号" required>
+                            </div>
+                            <div class="mb-3">
+                                <input type="password" name="password" class="form-control form-control-lg" placeholder="请输入密码" required>
+                            </div>
+                            <button type="submit" class="btn btn-success btn-lg w-100">✅ 签到</button>
+                        </form>
+
+                        <hr class="my-4">
+                        <div class="text-muted small">
+                            <p class="mb-1">测试学生账号：</p>
+                            <p class="mb-0">student1 / 123456 | student2 / 123456</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('qrForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+
+            fetch('/api/process_qr', {
+                method: 'POST',
+                body: new URLSearchParams(formData)
+            })
+            .then(r => r.json())
+            .then(data => {
+                const area = document.getElementById('messageArea');
+                if (data.success) {
+                    area.innerHTML = '<div class="alert alert-success">' + data.message + '</div>';
+                } else {
+                    area.innerHTML = '<div class="alert alert-danger">' + data.message + '</div>';
+                }
+            })
+            .catch(err => {
+                document.getElementById('messageArea').innerHTML = '<div class="alert alert-danger">请求失败，请重试</div>';
+            });
+        });
+    </script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

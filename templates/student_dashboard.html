@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学生首页 - 智慧校园考勤系统</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/student/dashboard">智慧校园考勤系统 - 学生端</a>
+            <div class="navbar-text text-white me-3">欢迎，{{ session.real_name }}</div>
+            <a href="/logout" class="btn btn-outline-light btn-sm">退出</a>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <h4>个人考勤概况</h4>
+                <p class="text-muted">班级：{{ session.class_name }} | 学号：{{ session.student_id }}</p>
+            </div>
+            <div class="col-md-4 text-end">
+                <a href="/student/checkin" class="btn btn-success btn-lg">今日签到</a>
+                <a href="/student/apply_leave" class="btn btn-warning btn-lg">申请请假</a>
+            </div>
+        </div>
+
+        <!-- 今日签到状态 -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>今日签到状态</h5>
+            </div>
+            <div class="card-body text-center py-4">
+                {% if today_record %}
+                    <div class="display-6">
+                        ✅ 已签到
+                        <span class="badge {% if today_record.status == '正常' %}bg-success{% else %}bg-warning text-dark{% endif %} fs-6">
+                            {{ today_record.status }}
+                        </span>
+                    </div>
+                    <p class="text-muted mt-2">签到时间：{{ today_record.check_time }} | 方式：{{ today_record.check_method }}</p>
+                {% else %}
+                    <div class="display-6">❌ 未签到</div>
+                    <p class="text-muted mt-2">请点击上方"今日签到"按钮完成签到</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 本月统计 -->
+        <div class="card mb-4">
+            <div class="card-header"><h5>本月考勤统计</h5></div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-3">
+                        <h2 class="text-primary">{{ total }}</h2>
+                        <span class="text-muted">总天数</span>
+                    </div>
+                    <div class="col-3">
+                        <h2 class="text-success">{{ normal }}</h2>
+                        <span class="text-muted">正常</span>
+                    </div>
+                    <div class="col-3">
+                        <h2 class="text-warning">{{ late }}</h2>
+                        <span class="text-muted">迟到</span>
+                    </div>
+                    <div class="col-3">
+                        <h2 class="text-danger">{{ absent }}</h2>
+                        <span class="text-muted">缺勤</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- 最近签到记录 -->
+            <div class="col-md-7">
+                <div class="card">
+                    <div class="card-header"><h5>最近签到记录</h5></div>
+                    <div class="card-body">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>日期</th>
+                                    <th>时间</th>
+                                    <th>状态</th>
+                                    <th>方式</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for r in recent_records %}
+                                <tr>
+                                    <td>{{ r.check_date }}</td>
+                                    <td>{{ r.check_time }}</td>
+                                    <td>
+                                        <span class="badge {% if r.status == '正常' %}bg-success{% elif r.status == '迟到' %}bg-warning text-dark{% elif r.status == '请假' %}bg-info{% else %}bg-danger{% endif %}">
+                                            {{ r.status }}
+                                        </span>
+                                    </td>
+                                    <td>{{ r.check_method }}</td>
+                                </tr>
+                                {% else %}
+                                <tr><td colspan="4" class="text-center text-muted">暂无记录</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 请假记录 -->
+            <div class="col-md-5">
+                <div class="card">
+                    <div class="card-header"><h5>请假记录</h5></div>
+                    <div class="card-body">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>日期范围</th>
+                                    <th>状态</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for l in leave_records %}
+                                <tr>
+                                    <td>{{ l.start_date }} ~ {{ l.end_date }}</td>
+                                    <td>
+                                        <span class="badge {% if l.status == '已批准' %}bg-success{% elif l.status == '已拒绝' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                                            {{ l.status }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr><td colspan="2" class="text-center text-muted">暂无请假记录</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-light text-center py-3 mt-4">
+        <p class="mb-0 text-muted">© 2026 智慧校园考勤管理系统 | 学号：092223120 苏润杰</p>
+    </footer>
+    <script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

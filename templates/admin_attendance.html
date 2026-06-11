@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>考勤记录 - 智慧校园考勤系统</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-danger">
+        <div class="container">
+            <a class="navbar-brand" href="/admin/dashboard">智慧校园考勤系统</a>
+            <a href="/admin/dashboard" class="btn btn-outline-light btn-sm">返回首页</a>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4>考勤记录查询</h4>
+            <form method="GET" class="row g-2 align-items-center">
+                <div class="col-auto">
+                    <input type="date" name="date" class="form-control" value="{{ date_filter }}">
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary">查询</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>学号</th>
+                            <th>姓名</th>
+                            <th>班级</th>
+                            <th>日期</th>
+                            <th>时间</th>
+                            <th>状态</th>
+                            <th>签到方式</th>
+                            <th>备注</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in records %}
+                        <tr>
+                            <td>{{ r.id }}</td>
+                            <td>{{ r.student_id }}</td>
+                            <td>{{ r.student_name }}</td>
+                            <td>{{ r.class_name }}</td>
+                            <td>{{ r.check_date }}</td>
+                            <td>{{ r.check_time }}</td>
+                            <td>
+                                <span class="badge {% if r.status == '正常' %}bg-success{% elif r.status == '迟到' %}bg-warning text-dark{% elif r.status == '请假' %}bg-info{% else %}bg-danger{% endif %}">
+                                    {{ r.status }}
+                                </span>
+                            </td>
+                            <td>{{ r.check_method }}</td>
+                            <td>{{ r.remark or '-' }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="9" class="text-center text-muted">暂无记录</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>考勤统计 - 智慧校园考勤系统</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+        <div class="container">
+            <a class="navbar-brand" href="/teacher/dashboard">智慧校园考勤系统</a>
+            <a href="/teacher/dashboard" class="btn btn-outline-light btn-sm">返回首页</a>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4>考勤统计报表</h4>
+            <form method="GET" class="row g-2 align-items-center">
+                <div class="col-auto">
+                    <input type="month" name="month" class="form-control" value="{{ month }}">
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary">查询</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>学号</th>
+                            <th>姓名</th>
+                            <th>班级</th>
+                            <th>总天数</th>
+                            <th>正常</th>
+                            <th>迟到</th>
+                            <th>请假</th>
+                            <th>缺勤</th>
+                            <th>出勤率</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in student_stats %}
+                        <tr>
+                            <td>{{ s.student_id }}</td>
+                            <td>{{ s.name }}</td>
+                            <td>{{ s.class_name }}</td>
+                            <td>{{ s.total }}</td>
+                            <td class="text-success">{{ s.normal }}</td>
+                            <td class="text-warning">{{ s.late }}</td>
+                            <td class="text-info">{{ s.leave }}</td>
+                            <td class="text-danger">{{ s.absent }}</td>
+                            <td>
+                                <div class="progress">
+                                    <div class="progress-bar {% if s.attendance_rate >= 90 %}bg-success{% elif s.attendance_rate >= 70 %}bg-warning{% else %}bg-danger{% endif %}"
+                                         style="width: {{ s.attendance_rate }}%">
+                                        {{ s.attendance_rate }}%
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="9" class="text-center text-muted">暂无数据</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-light text-center py-3 mt-4">
+        <p class="mb-0 text-muted">© 2026 智慧校园考勤管理系统 | 学号：092223120 苏润杰</p>
+    </footer>
+    <script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
